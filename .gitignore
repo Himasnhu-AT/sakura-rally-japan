@@ -1,0 +1,31 @@
+.godot/
+/android/
+*.tmp
+.DS_Store
+/override.cfg
+/export/
+/captures/
+/tools/audio/.venv/
+/tools/**/__pycache__/
+
+# Old cache of tools/mapgen/japan.py (the map data now lives in assets/maps/japan/data and ships)
+/tools/mapgen/cache/
+# The built map of Japan and the data it is built from: about 4 GB of generated files, some
+# over 100 MB each. They live in the game folder and ship with it, but are not versioned here:
+# rebuild them with tools/mapgen/japan.py --data and --starts (docs/JAPAN.md), or track them
+# with Git LFS.
+/assets/maps/japan/sheets/
+/assets/maps/japan/horizon/
+/assets/maps/japan/data/osm/*.sqlite
+/assets/maps/japan/data/gsi/
+# A region's download while it is fetched and indexed
+/assets/maps/japan/data/osm/*.pbf
+/assets/maps/japan/data/osm/*.download
+/assets/maps/japan/data/osm/*.lock
+
+# Summer Engine local-only state (SummerGit, caches, locks)
+.summer/local/
+__pycache__/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/

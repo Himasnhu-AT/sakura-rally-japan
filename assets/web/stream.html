@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sakura Rally, streamed</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2a2235; color: #f5f2ea; font: 14px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+  #bar { position: absolute; left: 12px; bottom: 10px; padding: 6px 10px; border-radius: 8px; background: rgba(42, 34, 53, 0.72); }
+  #bar b { font-weight: 600; }
+</style>
+</head>
+<body>
+<canvas id="view" width="1280" height="720"></canvas>
+<div id="bar"><b id="state">connecting</b> <span id="rates"></span><br>W A S D or arrows to drive, Space handbrake, R back on the road, C camera, Esc pause</div>
+<script>
+const view = document.getElementById("view");
+const ctx = view.getContext("2d");
+const state = document.getElementById("state");
+const rates = document.getElementById("rates");
+let ws = null;
+let shown = 0;
+let busy = false;
+
+function connect() {
+  ws = new WebSocket("ws://" + location.hostname + ":__WS_PORT__");
+  ws.binaryType = "blob";
+  ws.onopen = () => { state.textContent = "live"; };
+  ws.onclose = () => { state.textContent = "lost, trying again"; setTimeout(connect, 1000); };
+  ws.onmessage = async (e) => {
+    if (typeof e.data === "string") {
+      const s = JSON.parse(e.data);
+      rates.textContent = s.fps + " frames a second in the game, " + shown + " shown here, " + s.kb + " KB a frame";
+      shown = 0;
+      return;
+    }
+    if (busy) return; // a frame still being drawn: this one is skipped
+    busy = true;
+    try {
+      const bmp = await createImageBitmap(e.data);
+      if (view.width !== bmp.width || view.height !== bmp.height) { view.width = bmp.width; view.height = bmp.height; }
+      ctx.drawImage(bmp, 0, 0);
+      bmp.close();
+      shown += 1;
+    } finally { busy = false; }
+  };
+}
+
+const held = new Set();
+function key(e, down) {
+  if (!ws || ws.readyState !== 1) return;
+  if (down && held.has(e.code)) { e.preventDefault(); return; }
+  if (down) held.add(e.code); else held.delete(e.code);
+  ws.send(JSON.stringify({c: e.code, d: down}));
+  e.preventDefault();
+}
+addEventListener("keydown", (e) => key(e, true));
+addEventListener("keyup", (e) => key(e, false));
+addEventListener("blur", () => { for (const c of held) ws && ws.readyState === 1 && ws.send(JSON.stringify({c: c, d: false})); held.clear(); });
+connect();
+</script>
+</body>
+</html>

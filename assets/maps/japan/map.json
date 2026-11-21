@@ -1,0 +1,188 @@
+{
+ "id": "japan",
+ "version": 2,
+ "bin": "",
+ "japan": {
+  "cell": 1000.0,
+  "sheet_cells": 4,
+  "sheet_version": 9,
+  "horizon_sheets": 4,
+  "season_cell": 16.0,
+  "projection": {
+   "lat0": 36.0,
+   "lon0": 138.0,
+   "lat1": 33.0,
+   "lat2": 43.0,
+   "n": 0.6164591439689279,
+   "af": 12628236.74318208,
+   "rho0": 8353658.495197128,
+   "e": 0.08181919104281579
+  },
+  "starts": {
+   "irohazaka": {
+    "title": "Irohazaka",
+    "jp": "いろは坂",
+    "at": [
+     36.7398,
+     139.5262
+    ],
+    "rough": false
+   },
+   "chuzenji": {
+    "title": "Lake Chuzenji",
+    "jp": "中禅寺湖",
+    "at": [
+     36.7392,
+     139.4915
+    ],
+    "rough": false
+   },
+   "haruna": {
+    "title": "Mount Haruna",
+    "jp": "榛名山",
+    "at": [
+     36.4706,
+     138.879
+    ],
+    "rough": false
+   },
+   "hakone": {
+    "title": "Hakone",
+    "jp": "箱根",
+    "at": [
+     35.2046,
+     139.0245
+    ],
+    "rough": false
+   },
+   "aso": {
+    "title": "Mount Aso",
+    "jp": "阿蘇",
+    "at": [
+     32.8842,
+     131.054
+    ],
+    "rough": false
+   },
+   "bihoro": {
+    "title": "Bihoro Pass, Hokkaido",
+    "jp": "美幌峠",
+    "at": [
+     43.648,
+     144.251
+    ],
+    "rough": false
+   },
+   "tokyo": {
+    "title": "Tokyo, Shibuya",
+    "jp": "渋谷",
+    "at": [
+     35.6595,
+     139.7005
+    ],
+    "rough": true
+   },
+   "kyoto": {
+    "title": "Kyoto, Higashiyama",
+    "jp": "京都",
+    "at": [
+     34.9949,
+     135.785
+    ],
+    "rough": true
+   }
+  }
+ },
+ "place": {
+  "title": "Japan",
+  "jp": "日本",
+  "attribution": [
+   "Elevation: Geospatial Information Authority of Japan (GSI) elevation tiles",
+   "Roads and water: (c) OpenStreetMap contributors, ODbL"
+  ]
+ },
+ "bounds": [
+  -2000000.0,
+  -2000000.0,
+  2000000.0,
+  2000000.0
+ ],
+ "cell": 4.0,
+ "roads": {},
+ "routes": {},
+ "gates": [],
+ "water": {
+  "rivers": []
+ },
+ "collision_boxes": [],
+ "signs": [],
+ "parked": [],
+ "materials": {
+  "road": {
+   "gravel_color": "ad8a62",
+   "gravel_dark": "7f6249",
+   "tarmac_color": "575d70",
+   "line_color": "f5f2ea",
+   "centre_line": "f5f2ea",
+   "petal_color": "e27a3e"
+  },
+  "water": {
+   "shallow": "86c6bb",
+   "deep": "36789e"
+  }
+ },
+ "meshes": [],
+ "raw": [],
+ "instances": {},
+ "props": [
+  "bamboo_clump",
+  "bush_a",
+  "bush_b",
+  "cedar_a",
+  "cedar_b",
+  "cliff_a",
+  "cliff_b",
+  "corner_chevron_left",
+  "corner_chevron_rail_left",
+  "corner_chevron_rail_right",
+  "corner_chevron_right",
+  "corner_warn_curve_left",
+  "corner_warn_curve_right",
+  "corner_warn_hairpin_left",
+  "corner_warn_hairpin_right",
+  "corner_warn_series_left",
+  "corner_warn_series_right",
+  "corner_warn_sharp_left",
+  "corner_warn_sharp_right",
+  "fern",
+  "flowers_patch",
+  "ginkgo",
+  "grass_tuft",
+  "log",
+  "maple_green",
+  "maple_orange",
+  "maple_red",
+  "maple_yellow",
+  "pine_a",
+  "pine_b",
+  "rock_a",
+  "rock_b",
+  "rock_c",
+  "rock_d",
+  "rock_e",
+  "stump"
+ ],
+ "cells": {
+  "size": 1000.0,
+  "origin": [
+   0.0,
+   0.0
+  ],
+  "count": [
+   0,
+   0
+  ],
+  "dir": "",
+  "list": {}
+ }
+}
