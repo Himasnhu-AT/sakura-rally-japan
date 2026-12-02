@@ -1,0 +1,158 @@
+{
+ "dest": "/tmp/gtm_capture/runF",
+ "actions": [
+  {
+   "state": "FREE_ROAM",
+   "timeout": 40
+  },
+  {
+   "wait": 0.5
+  },
+  {
+   "info": 1
+  },
+  {
+   "ui": false
+  },
+  {
+   "car": {
+    "off": true
+   }
+  },
+  {
+   "cam": {
+    "type": "orbit",
+    "c": {
+     "s": 40,
+     "up": 20
+    },
+    "r": 320,
+    "h": 170,
+    "a": 20,
+    "a_b": 110,
+    "fov": 50,
+    "t": 16
+   }
+  },
+  {
+   "load": "cam"
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "cam": {
+    "type": "orbit",
+    "c": {
+     "s": 40,
+     "up": 20
+    },
+    "r": 320,
+    "h": 170,
+    "a": 20,
+    "a_b": 110,
+    "fov": 50,
+    "t": 16
+   }
+  },
+  {
+   "frames": 3
+  },
+  {
+   "cue": "start",
+   "clip": "r14_tokyo_aerial"
+  },
+  {
+   "wait": 16
+  },
+  {
+   "cue": "end",
+   "clip": "r14_tokyo_aerial"
+  },
+  {
+   "cam": {
+    "type": "orbit",
+    "c": {
+     "s": 40,
+     "up": 12
+    },
+    "r": 120,
+    "h": 38,
+    "a": 200,
+    "a_b": 290,
+    "fov": 55,
+    "t": 12
+   }
+  },
+  {
+   "load": "cam"
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "cam": {
+    "type": "orbit",
+    "c": {
+     "s": 40,
+     "up": 12
+    },
+    "r": 120,
+    "h": 38,
+    "a": 200,
+    "a_b": 290,
+    "fov": 55,
+    "t": 12
+   }
+  },
+  {
+   "frames": 3
+  },
+  {
+   "cue": "start",
+   "clip": "r14_tokyo_low"
+  },
+  {
+   "wait": 12
+  },
+  {
+   "cue": "end",
+   "clip": "r14_tokyo_low"
+  },
+  {
+   "ui": true
+  },
+  {
+   "car": {
+    "s": 5,
+    "kmh": 60
+   }
+  },
+  {
+   "cam": {
+    "type": "chase",
+    "mode": "chase"
+   }
+  },
+  {
+   "wait": 0.5
+  },
+  {
+   "cue": "start",
+   "clip": "r14_tokyo_drive"
+  },
+  {
+   "wait": 16
+  },
+  {
+   "cue": "end",
+   "clip": "r14_tokyo_drive"
+  },
+  {
+   "info": 1
+  }
+ ],
+ "music": 0,
+ "list_routes": false,
+ "game_args": "--place=tokyo --shift=0"
+}

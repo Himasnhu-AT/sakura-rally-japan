@@ -1,0 +1,111 @@
+{
+ "dest": "/tmp/gtm_capture/thumbs2",
+ "actions": [
+  {
+   "state": "FREE_ROAM"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "ui": false
+  },
+  {
+   "route": "r002"
+  },
+  {
+   "fog": {
+    "end": 4500,
+    "aerial": 0.25
+   }
+  },
+  {
+   "season": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "car": {
+    "s": 5000,
+    "kmh": 60
+   }
+  },
+  {
+   "cam": {
+    "type": "move",
+    "a": [
+     418,
+     1190,
+     -752
+    ],
+    "la": [
+     650,
+     1060,
+     -690
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "until_s": 5075
+  },
+  {
+   "frames": 4
+  },
+  {
+   "still": "thumb_d1.png"
+  },
+  {
+   "until_s": 5120
+  },
+  {
+   "frames": 4
+  },
+  {
+   "still": "thumb_d2.png"
+  },
+  {
+   "until_s": 5190
+  },
+  {
+   "frames": 4
+  },
+  {
+   "still": "thumb_d3.png"
+  },
+  {
+   "cam": {
+    "type": "follow",
+    "off": [
+     26,
+     20,
+     18
+    ],
+    "fov": 42
+   }
+  },
+  {
+   "until_s": 5262
+  },
+  {
+   "frames": 4
+  },
+  {
+   "still": "thumb_e1.png"
+  },
+  {
+   "until_s": 5300
+  },
+  {
+   "frames": 4
+  },
+  {
+   "still": "thumb_e2.png"
+  }
+ ],
+ "music": 0,
+ "list_routes": false,
+ "game_args": "--pack=irohazaka --shift=0"
+}

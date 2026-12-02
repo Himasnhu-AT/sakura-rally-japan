@@ -1,7 +1,8 @@
 extends Control
 ## Title hub over the live 3D flyover: brush-painted 桜 logo, kinetic wordmark, hanko stamp,
-## drifting petals and the hub menu (Campaign, Time Attack, Japan, Garage, Settings, Quit).
-## Time Attack, Japan and Garage are pages of the hub (time_attack_panel.gd, japan_panel.gd,
+## drifting petals and the hub menu (Campaign, Time Attack, Japan, Circuit, Garage, Settings, Quit).
+## Time Attack, Japan, Circuit and Garage are pages of the hub (time_attack_panel.gd, japan_panel.gd,
+## circuit_panel.gd,
 ## garage_panel.gd). The page
 ## showing is mirrored to Game.set_menu_view, so Main parks the car for the garage; the switch
 ## to and from the garage hides the camera cut under a quick ink wipe. Esc / B steps back from
@@ -25,6 +26,7 @@ const ShaderRect := preload("res://scripts/ui/widgets/shader_rect.gd")
 const TimeAttackPanel := preload("res://scripts/ui/screens/time_attack_panel.gd")
 const GaragePanel := preload("res://scripts/ui/screens/garage_panel.gd")
 const JapanPanel := preload("res://scripts/ui/screens/japan_panel.gd")
+const CircuitPanel := preload("res://scripts/ui/screens/circuit_panel.gd")
 const INK_WIPE := preload("res://shaders/ui/ink_wipe.gdshader")
 
 const MARGIN := Vector2(96, 64)
@@ -34,7 +36,7 @@ const WIPE_COVER := 0.55
 const WIPE_LIFT := 0.65
 
 var active := false
-## "title" (the hub), "time_attack", "japan" or "garage"; mirrored to Game.menu_view.
+## "title" (the hub), "time_attack", "japan", "circuit" or "garage"; mirrored to Game.menu_view.
 var view := "title"
 
 var _scrim := TextureRect.new()
@@ -52,6 +54,8 @@ var _time_attack_item: HubItem
 var _garage_item: HubItem
 var _japan_item: HubItem
 var _japan: JapanPanel
+var _circuit_item: HubItem
+var _circuit: CircuitPanel
 var _small_row := HBoxContainer.new()
 var _settings_item: HubItem
 var _quit_item: HubItem
@@ -95,6 +99,9 @@ func _ready() -> void:
 	_japan = JapanPanel.new()
 	_japan.back_requested.connect(_back_to_hub)
 	_menu_layer.add_child(_japan)
+	_circuit = CircuitPanel.new()
+	_circuit.back_requested.connect(_back_to_hub)
+	_menu_layer.add_child(_circuit)
 	_garage = GaragePanel.new()
 	_garage.back_requested.connect(_back_to_hub)
 	_menu_layer.add_child(_garage)
@@ -234,8 +241,10 @@ func _build_hub() -> void:
 	_hub.add_child(_gap(10))
 	_time_attack_item = _item(HubItem.Kind.NORMAL, "時", "TIME TRIAL · RACE · FREE ROAM", "Time Attack")
 	_time_attack_item.pressed.connect(_open_time_attack)
-	_japan_item = _item(HubItem.Kind.NORMAL, "道", "REAL ROADS · FREE ROAM · CHOOSE A PLACE", "Japan")
+	_japan_item = _item(HubItem.Kind.NORMAL, "道", "OPEN WORLD · REAL ROADS · CHOOSE A PLACE", "Japan")
 	_japan_item.pressed.connect(_open_japan)
+	_circuit_item = _item(HubItem.Kind.NORMAL, "図", "DRAW A ROAD · DRIVE WHAT YOU DREW", "Circuit")
+	_circuit_item.pressed.connect(_open_circuit)
 	_garage_item = _item(HubItem.Kind.NORMAL, "車", "", "Garage")
 	_garage_item.pressed.connect(_open_garage)
 	_hub.add_child(_gap(10))
@@ -327,7 +336,7 @@ func _link_hub_focus() -> void:
 	var column: Array[Control] = [_campaign_item]
 	if _new_journey_item.visible:
 		column.append(_new_journey_item)
-	column.append_array([_time_attack_item, _japan_item, _garage_item, _settings_item])
+	column.append_array([_time_attack_item, _japan_item, _circuit_item, _garage_item, _settings_item])
 	for i in column.size():
 		var c := column[i]
 		c.focus_neighbor_top = column[i - 1].get_path() if i > 0 else c.get_path()
@@ -345,7 +354,7 @@ func _hub_rows() -> Array[Control]:
 	var rows: Array[Control] = [_campaign_item]
 	if _new_journey_item.visible:
 		rows.append(_new_journey_item)
-	rows.append_array([_time_attack_item, _japan_item, _garage_item, _small_row])
+	rows.append_array([_time_attack_item, _japan_item, _circuit_item, _garage_item, _small_row])
 	return rows
 
 
@@ -359,14 +368,15 @@ func enter() -> void:
 	_end_wipe()
 	var game := UIApi.game()
 	# Back from a Time Attack drive: land on its page again (the garage never starts a drive).
-	# (and back from a drive in Japan: on the list of places)
-	view = str(game.menu_view) if str(game.menu_view) in ["time_attack", "japan"] else "title"
+	# (and back from a drive in Japan: on the list of places; from a drawn circuit: on the board)
+	view = str(game.menu_view) if str(game.menu_view) in ["time_attack", "japan", "circuit"] else "title"
 	game.set_menu_view(view)
 	_refresh_hub()
 	_hub.visible = view == "title"
 	_garage.visible = false
 	_time_attack.visible = false
 	_japan.visible = false
+	_circuit.visible = false
 	_hint.modulate.a = 0.0
 	# Entrance tweens read the laid-out positions.
 	UIMotion.layout_now(self)
@@ -376,6 +386,9 @@ func enter() -> void:
 	elif view == "japan":
 		_last_hub = _japan_item
 		_japan.enter(0.9)
+	elif view == "circuit":
+		_last_hub = _circuit_item
+		_circuit.enter(0.9)
 	else:
 		_last_hub = _campaign_item
 		_campaign_item.grab_focus()
@@ -401,6 +414,8 @@ func leave(instant: bool = false) -> void:
 			_time_attack.leave_for_race()
 		"japan":
 			_japan.leave_for_drive()
+		"circuit":
+			_circuit.leave_for_drive()
 		"garage":
 			_garage.leave()
 		_:
@@ -423,7 +438,8 @@ func _play_intro() -> void:
 	if view == "title":
 		_rise_hub(0.95)
 	_hint.position.y = _hint_rest_y()
-	_fade_hint(1.0, 0.6, 1.6)
+	if view != "circuit": # the drawing board's page reaches down to where the key hints are
+		_fade_hint(1.0, 0.6, 1.6)
 
 
 func _rise_hub(delay: float) -> void:
@@ -472,6 +488,18 @@ func _open_japan() -> void:
 	_japan.enter(0.14)
 
 
+func _open_circuit() -> void:
+	if _switching or view != "title":
+		return
+	_last_hub = _circuit_item
+	view = "circuit"
+	UIApi.game().set_menu_view(view)
+	_slide_hub_out(Vector2(-60, 0))
+	_hide_hub_later()
+	_fade_hint(0.0, 0.2)
+	_circuit.enter(0.14)
+
+
 func _open_garage() -> void:
 	if _switching or view != "title":
 		return
@@ -511,6 +539,12 @@ func _back_to_hub() -> void:
 			view = "title"
 			UIApi.game().set_menu_view(view)
 			_japan.leave()
+			_show_hub(0.12)
+		"circuit":
+			view = "title"
+			UIApi.game().set_menu_view(view)
+			_circuit.leave()
+			_fade_hint(1.0, 0.4, 0.3)
 			_show_hub(0.12)
 		"garage":
 			_switching = true

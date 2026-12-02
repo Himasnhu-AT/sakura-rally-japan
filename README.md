@@ -12,6 +12,9 @@ tinted violet instead of darkened, thin ink lines, painted clouds and aerial haz
   2 km of road through rice paddies and a summer festival village. Seasons blend along the way.
 - **Three ways to play**: the Seasons Rally campaign and Time Attack (Time Trial, a 2-lap Race
   against six rivals, Free Roam), with medals and saved records.
+- **Japan, and circuits of your own**: free roam on real roads from eight places
+  ([docs/JAPAN.md](docs/JAPAN.md)), or draw a circuit on the title's drawing board and drive
+  what the map compiler builds round it.
 - **Custom car physics** on Jolt at 120 Hz: suspension, a combined-slip tyre model per surface,
   6-speed gearbox, turbo, AWD or RWD, and forgiving arcade crashes.
 - **Two cars and five liveries** in a roadside garage: Sakura (2.0 turbo AWD) and Hayate
@@ -96,6 +99,7 @@ mph, three volume sliders and fullscreen.
 | Look | `shaders/`, `scripts/fx/` | |
 | World | `tools/mapgen/` → `assets/maps/world/`, `scripts/world/` | [docs/WORLD.md](docs/WORLD.md) |
 | Real places | `tools/mapgen/japan.py` → `assets/maps/<place>/` (Irohazaka from real elevation and roads) | [docs/JAPAN.md](docs/JAPAN.md) |
+| Drawn circuits | `scripts/ui/screens/circuit_panel.gd` → `japan.py --circuit` → `user://circuits/` | [docs/JAPAN.md](docs/JAPAN.md#a-circuit-of-your-own) |
 | Audio | `tools/audio/` | [docs/AUDIO.md](docs/AUDIO.md) |
 | UI | `scripts/ui/` | [docs/UI.md](docs/UI.md) |
 | Replays | `scripts/autoload/replays.gd`, `tools/replay/` | [docs/REPLAYS.md](docs/REPLAYS.md) |
@@ -109,6 +113,10 @@ G=/Applications/Godot.app/Contents/MacOS/Godot
 uv run --with numpy --with pillow python tools/mapgen/mapgen.py
 timeout 180 $G --headless --disable-crash-handler --path . --import   # after changing raw assets
 ```
+
+A signed and notarized macOS build (`export/Sakura Rally.app` and a disk image) is made by
+`tools/release/package-macos.sh` from the "macOS" preset in `export_presets.cfg`; it needs a
+Developer ID certificate and a notarytool keychain profile (the script's header says which).
 
 The physics suite, race AI probes and their latest results are in
 [docs/PHYSICS.md](docs/PHYSICS.md) and [docs/RL.md](docs/RL.md). The trailer is rendered offline

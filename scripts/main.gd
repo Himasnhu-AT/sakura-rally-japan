@@ -89,6 +89,8 @@ var rival_fx: Array[CarFX] = []
 var _place := ""
 ## The loading card's two lines for it.
 var _place_title: Array = ["日本", "Japan"]
+## A circuit drawn on the title's board while the map compiler makes its pack (Esc stops it).
+var _circuit: CircuitBuilder
 ## The chase camera's far plane for the authored world (a place sees further).
 var _chase_far: float = 4000.0
 var _run: int = 0
@@ -125,6 +127,7 @@ func _ready() -> void:
 	Game.restart_requested.connect(_on_restart_requested)
 	Game.menu_requested.connect(_on_menu_requested)
 	Game.place_requested.connect(_on_place_requested)
+	Game.circuit_requested.connect(_on_circuit_requested)
 	_chase_far = chase.far
 	menu_stage = MenuStage.new()
 	menu_stage.name = "MenuStage"
@@ -153,6 +156,10 @@ func _ready() -> void:
 	if _place != "":
 		_enter_place()
 		_start_race("", Game.MODE_FREE_ROAM, _run)
+		return
+	var drawn := _circuit_arg()
+	if not drawn.is_empty():
+		_build_circuit(drawn, _run)
 		return
 	_enter_menu(MENU_MAP, _run)
 
@@ -234,11 +241,71 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_toggle_free_camera()
 		return
+	if event.is_action_pressed("ui_cancel") and _circuit != null:
+		# a drawn circuit is being compiled: the compiler is stopped
+		get_viewport().set_input_as_handled()
+		_circuit.stop()
+		_circuit = null
+		_run += 1
+		_busy = true
+		_leave_place(_run)
+		return
 	if event.is_action_pressed("ui_cancel") and _place != "" and map != null and not _world_built:
 		get_viewport().set_input_as_handled()
 		_run += 1
 		_busy = true
 		_leave_place(_run)
+
+
+## Title "Circuit": a free roam of a road drawn on the board (Game.request_circuit). The world
+## showing goes; the map compiler makes a pack of the drawing behind the cover (the loading card
+## says what it is doing), and the drive starts on it as on any place.
+func _on_circuit_requested(drawing: Dictionary) -> void:
+	if _busy:
+		return
+	Game.end_campaign_session()
+	_run += 1
+	var run := _run
+	_busy = true
+	await ui.transition_out()
+	if run != _run:
+		return
+	_build_circuit(drawing, run)
+
+
+## The screen is covered: builds the pack of `drawing` (CircuitBuilder) and drives it.
+func _build_circuit(drawing: Dictionary, run: int) -> void:
+	Game.set_state(Game.State.LOADING)
+	_drop_world()
+	_place_title = ["図", str(drawing.get("title", "Your circuit"))]
+	ui.transition.set_loading_label(_place_title[0], _place_title[1])
+	var builder := CircuitBuilder.new()
+	var why := builder.start(drawing)
+	_circuit = builder
+	while why == "" and builder.running():
+		var doing := builder.step()
+		ui.transition.set_loading_status((doing if doing != "" else "Starting the map compiler") + "\nEsc: back to the title")
+		await get_tree().create_timer(0.15, true, false, true).timeout
+		if run != _run:
+			return # Esc: the build was stopped and the title is on its way
+	_circuit = null
+	if why == "":
+		why = builder.result()
+	if why != "":
+		push_error("Main: the circuit was not built (%s)" % why)
+		ui.transition.set_loading_label("図", "Could not build the circuit")
+		ui.transition.set_loading_status(why)
+		await get_tree().create_timer(6.0, true, false, true).timeout
+		if run == _run:
+			_leave_place(run)
+		return
+	CircuitBuilder.prune(builder.id)
+	ui.transition.set_loading_status("")
+	_place = builder.pack
+	_enter_place()
+	await get_tree().process_frame # the old world's nodes have left
+	if run == _run:
+		_start_race("", Game.MODE_FREE_ROAM, run)
 
 
 ## Title "Japan": a free roam from one of Game.japan_places(). The world showing goes and the
@@ -404,6 +471,20 @@ func _on_origin_shifted(delta: Vector3) -> void:
 	for f in rival_fx:
 		if is_instance_valid(f):
 			f.clear_marks()
+
+
+## A drawing given on the command line with `-- --circuit=<file>` (a JSON file as the title's
+## board writes it for the compiler: tools/mapgen/lib/drawn.py): the game is a free roam of
+## that circuit, without the title. {} when there is none.
+func _circuit_arg() -> Dictionary:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--circuit="):
+			var path := a.get_slice("=", 1)
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+			if d is Dictionary and (d as Dictionary).get("points") is Array:
+				return d
+			push_error("Main: no drawing in '%s'" % path)
+	return {}
 
 
 ## The pack asked for after `--` on the command line ("" for the authored world):

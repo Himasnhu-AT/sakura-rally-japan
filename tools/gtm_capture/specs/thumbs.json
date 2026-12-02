@@ -1,0 +1,107 @@
+{
+ "dest": "/tmp/gtm_capture/thumbs",
+ "actions": [
+  {
+   "state": "FREE_ROAM"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "ui": false
+  },
+  {
+   "route": "r002"
+  },
+  {
+   "fog": {
+    "end": 4500,
+    "aerial": 0.25
+   }
+  },
+  {
+   "season": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "car": {
+    "s": 5990,
+    "kmh": 60
+   }
+  },
+  {
+   "cam": {
+    "type": "follow",
+    "off": [
+     45,
+     34,
+     30
+    ],
+    "fov": 45
+   }
+  },
+  {
+   "until_s": 6092
+  },
+  {
+   "frames": 4
+  },
+  {
+   "still": "thumb_a_car_on_stacked_hairpins.png"
+  },
+  {
+   "cam": {
+    "type": "follow",
+    "off": [
+     70,
+     50,
+     45
+    ],
+    "fov": 45
+   }
+  },
+  {
+   "until_s": 6150
+  },
+  {
+   "frames": 4
+  },
+  {
+   "still": "thumb_b_stacked_hairpins_wide.png"
+  },
+  {
+   "cam": {
+    "type": "move",
+    "a": [
+     418,
+     1190,
+     -752
+    ],
+    "la": [
+     650,
+     1060,
+     -690
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "until_s": 6215
+  },
+  {
+   "frames": 6
+  },
+  {
+   "still": "thumb_c_hairpin_stack_aerial.png"
+  },
+  {
+   "info": 1
+  }
+ ],
+ "music": 0,
+ "list_routes": false,
+ "game_args": "--pack=irohazaka --shift=0"
+}

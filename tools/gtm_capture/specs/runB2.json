@@ -1,0 +1,66 @@
+{
+ "dest": "/tmp/gtm_capture/runB2",
+ "actions": [
+  {
+   "state": "FREE_ROAM"
+  },
+  {
+   "wait": 0.5
+  },
+  {
+   "route": "r002"
+  },
+  {
+   "car": {
+    "s": 6440,
+    "kmh": 65
+   }
+  },
+  {
+   "cam": {
+    "type": "chase",
+    "mode": "bumper"
+   }
+  },
+  {
+   "ui": true
+  },
+  {
+   "until_s": 6500
+  },
+  {
+   "cue": "start",
+   "clip": "r08_first_irohazaka_bumper"
+  },
+  {
+   "until_s": 7430
+  },
+  {
+   "cue": "end",
+   "clip": "r08_first_irohazaka_bumper"
+  },
+  {
+   "cam": {
+    "type": "chase",
+    "mode": "chase"
+   }
+  },
+  {
+   "frames": 6
+  },
+  {
+   "cue": "start",
+   "clip": "b04_chase_hud_bridges"
+  },
+  {
+   "until_s": 7745
+  },
+  {
+   "cue": "end",
+   "clip": "b04_chase_hud_bridges"
+  }
+ ],
+ "music": 0,
+ "list_routes": false,
+ "game_args": "--pack=irohazaka --shift=0"
+}

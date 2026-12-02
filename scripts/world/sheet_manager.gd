@@ -53,9 +53,9 @@ var last_error: String = ""
 ## bakes: sheets the compiler was asked for; bake_s: the longest one took; holds: times the car had to wait.
 var stats := {"bakes": 0, "bake_s": 0.0, "holds": 0, "hold_s": 0.0, "sheets": 0, "failed": 0}
 
-var _uv: String = ""
-var _memgate: String = ""
-var _script: String = ""
+## A sheet that is not on disk can be baked: the compiler runs here (MapCompiler) and this is
+## the project, whose folder holds the map data the sheets are built from.
+var _bakes: bool = false
 var _season_cell: float = 16.0
 var _next_scan: int = 0
 var _atlas_at := Vector2i(1 << 30, 0)
@@ -76,16 +76,11 @@ func setup(world: MapWorld) -> void:
 	_season_cell = float(j["season_cell"])
 	root_dir = store_dir()
 	DirAccess.make_dir_recursive_absolute(root_dir)
-	_script = ProjectSettings.globalize_path("res://tools/mapgen/japan.py")
-	var home := OS.get_environment("HOME")
-	for p: String in [home.path_join(".local/bin/uv"), "/opt/homebrew/bin/uv", "/usr/local/bin/uv", home.path_join(".cargo/bin/uv")]:
-		if FileAccess.file_exists(p):
-			_uv = p
-			break
-	if FileAccess.file_exists(home.path_join(".cargo/bin/memgate")):
-		_memgate = home.path_join(".cargo/bin/memgate")
-	if _uv == "" or not FileAccess.file_exists(_script):
-		push_warning("SheetManager: no compiler here (uv or tools/mapgen/japan.py missing): only sheets already in %s can be driven" % root_dir)
+	# An exported game carries the compiler (for drawn circuits) but not the map data, so it
+	# bakes no sheet: one that is not on disk fails at once.
+	_bakes = OS.has_feature("editor") and MapCompiler.available()
+	if not _bakes:
+		push_warning("SheetManager: no sheets are baked here (an exported game, or uv or tools/mapgen/japan.py missing): only those already in %s and shipped with the game can be driven" % root_dir)
 
 
 ## Where the sheets and horizon tiles are kept. Run from the project folder, that is the
@@ -237,8 +232,8 @@ func _want(key: Vector2i) -> void:
 	for o: Sheet in sheets.values():
 		if o.state == BAKING:
 			bakes += 1
-	if bakes >= MAX_BAKES or _uv == "":
-		if _uv == "":
+	if bakes >= MAX_BAKES or not _bakes:
+		if not _bakes:
 			s.state = FAILED
 		return
 	# the compiler is started from a worker thread: starting a process stalls the caller for
@@ -269,10 +264,7 @@ func _on_disk(key: Vector2i) -> bool:
 
 func _spawn(args: Array) -> int:
 	# osmium: only read when a region's map data has to be indexed first (lib/osmlocal.py)
-	var run := ["run", "--quiet", "--with", "numpy", "--with", "pillow", "--with", "osmium", "python", _script] + args
-	if _memgate != "":
-		return OS.create_process(_memgate, PackedStringArray(["--", _uv] + run))
-	return OS.create_process(_uv, PackedStringArray(run))
+	return MapCompiler.spawn(args, true)
 
 
 ## A baked sheet joins the world. Reading it (the descriptor, the routes' tracks, the season
@@ -524,7 +516,7 @@ func _want_horizon(key: Vector2i) -> void:
 	if FileAccess.file_exists(_horizon_path(key)):
 		_load_horizon(key)
 		return
-	if _uv == "":
+	if not _bakes:
 		horizon[key] = 0
 		return
 	for v: Variant in horizon.values():

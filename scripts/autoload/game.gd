@@ -10,6 +10,8 @@ signal start_requested(map_id: String, mode: String)
 signal restart_requested
 signal menu_requested
 signal place_requested(place: String) ## a free roam of a place of Japan (japan_places(); docs/JAPAN.md)
+## a free roam of a circuit drawn on the title's board (circuit_panel.gd; docs/JAPAN.md, "A circuit of your own")
+signal circuit_requested(drawing: Dictionary)
 signal session_started(map_id: String, mode: String)
 signal countdown_tick(value: int) ## 3, 2, 1, then 0 = GO
 signal race_started
@@ -20,7 +22,7 @@ signal race_finished(result: Dictionary)
 signal paused_changed(paused: bool)
 signal settings_changed
 signal notice(text: String) ## short transient message for the HUD ("Car reset", "Wrong way")
-signal menu_view_changed(view: String) ## "title" | "time_attack" | "japan" | "garage" (Main parks the car in the garage)
+signal menu_view_changed(view: String) ## "title" | "time_attack" | "japan" | "circuit" | "garage" (Main parks the car in the garage)
 ## Campaign (docs/CONTRACTS.md, "Campaign in one world"). Main listens to the *_requested ones.
 signal campaign_requested
 signal campaign_continue_requested
@@ -217,6 +219,17 @@ func request_menu() -> void:
 ## Title "Japan": a free roam on real roads from one of japan_places() (by id).
 func request_place(place: String) -> void:
 	place_requested.emit(place)
+
+
+## Title "Circuit": a free roam of a road drawn on the board. `drawing`: {title, points: [[x, z]
+## ...] (metres, a closed line), width, surface, relief, seed} (CircuitBuilder.start).
+func request_circuit(drawing: Dictionary) -> void:
+	circuit_requested.emit(drawing)
+
+
+## Why a drawn circuit cannot be built here ("" when it can): no compiler, or nothing to run it.
+func circuit_compiler_missing() -> String:
+	return MapCompiler.missing()
 
 
 ## The places of Japan a drive can start at: [{id, title, jp, lat, lon, rough, ready}]

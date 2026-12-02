@@ -1,0 +1,88 @@
+{
+ "dest": "/tmp/gtm_capture/runE",
+ "actions": [
+  {
+   "state": "MENU"
+  },
+  {
+   "wait": 5
+  },
+  {
+   "cue": "start",
+   "clip": "r09_japan_page"
+  },
+  {
+   "wait": 2.5
+  },
+  {
+   "key": "Down"
+  },
+  {
+   "wait": 0.55
+  },
+  {
+   "key": "Down"
+  },
+  {
+   "wait": 0.9
+  },
+  {
+   "key": "Enter"
+  },
+  {
+   "view": "japan"
+  },
+  {
+   "wait": 4.5
+  },
+  {
+   "key": "Down"
+  },
+  {
+   "wait": 0.8
+  },
+  {
+   "key": "Down"
+  },
+  {
+   "wait": 0.8
+  },
+  {
+   "key": "Down"
+  },
+  {
+   "wait": 2
+  },
+  {
+   "cue": "end",
+   "clip": "r09_japan_page"
+  },
+  {
+   "cue": "start",
+   "clip": "r10_pick_place"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "key": "Enter"
+  },
+  {
+   "state": "FREE_ROAM",
+   "timeout": 40
+  },
+  {
+   "info": 1
+  },
+  {
+   "wait": 7
+  },
+  {
+   "cue": "end",
+   "clip": "r10_pick_place"
+  }
+ ],
+ "music": 0,
+ "list_routes": false,
+ "game_args": "--shift=0"
+}

@@ -390,8 +390,11 @@ func pack_xz(p: Vector3) -> Vector2:
 	return Vector2(p.x + origin_x, p.z + origin_z)
 
 
-## Path of a pack's descriptor.
+## Path of a pack's descriptor. `id`: a pack of the game (assets/maps/<id>/), or the folder of
+## a pack kept elsewhere (a drawn circuit: user://circuits/<id>).
 static func pack_json(id: String) -> String:
+	if id.contains("://") or id.is_absolute_path():
+		return id.path_join("map.json")
 	return "res://assets/maps/%s/map.json" % id
 
 

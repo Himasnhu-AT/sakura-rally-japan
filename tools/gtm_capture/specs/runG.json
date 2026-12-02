@@ -1,0 +1,118 @@
+{
+ "dest": "/tmp/gtm_capture/runG",
+ "actions": [
+  {
+   "state": "MENU"
+  },
+  {
+   "wait": 0.5
+  },
+  {
+   "cue": "start",
+   "clip": "r04a_title_screen"
+  },
+  {
+   "wait": 14
+  },
+  {
+   "cue": "end",
+   "clip": "r04a_title_screen"
+  },
+  {
+   "key": "Down"
+  },
+  {
+   "wait": 0.6
+  },
+  {
+   "cue": "start",
+   "clip": "r04b_hanami_pass"
+  },
+  {
+   "wait": 0.8
+  },
+  {
+   "key": "Enter"
+  },
+  {
+   "view": "time_attack"
+  },
+  {
+   "wait": 1.6
+  },
+  {
+   "focus_map": "hanami"
+  },
+  {
+   "wait": 1
+  },
+  {
+   "key": "Enter"
+  },
+  {
+   "state": "COUNTDOWN",
+   "timeout": 25
+  },
+  {
+   "wait": 0.4
+  },
+  {
+   "throttle": 1
+  },
+  {
+   "wait": 0.3
+  },
+  {
+   "throttle": 0
+  },
+  {
+   "wait": 0.45
+  },
+  {
+   "throttle": 1
+  },
+  {
+   "wait": 0.34
+  },
+  {
+   "throttle": 0
+  },
+  {
+   "wait": 0.3
+  },
+  {
+   "throttle": 0.8
+  },
+  {
+   "state": "RACING",
+   "timeout": 15
+  },
+  {
+   "throttle": 1
+  },
+  {
+   "wait": 1
+  },
+  {
+   "throttle": 0
+  },
+  {
+   "autopilot": {
+    "style": "showoff"
+   }
+  },
+  {
+   "info": 1
+  },
+  {
+   "wait": 30
+  },
+  {
+   "cue": "end",
+   "clip": "r04b_hanami_pass"
+  }
+ ],
+ "music": 0,
+ "list_routes": false,
+ "game_args": "--shift=0"
+}

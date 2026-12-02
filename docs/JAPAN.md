@@ -37,6 +37,11 @@ $S --headless --disable-crash-handler --path . -s res://tools/build/place_check.
 # the title's Japan page end to end (title, page, a place driven, "menu" back; --shots=<dir>
 # with the offscreen renderer for pictures)
 $S --headless --disable-crash-handler --path . -s res://tools/build/menu_place.gd -- irohazaka hakone
+# the title's Circuit page end to end: a road drawn with the mouse, built, driven, "menu" back
+$S --headless --disable-crash-handler --path . -s res://tools/build/menu_circuit.gd -- --seconds=60
+# a drawing compiled by hand, and the game started straight on a drawing (a file as the page writes it)
+memgate -- uv run --with numpy --with pillow python tools/mapgen/japan.py --circuit /tmp/c/drawing.json
+$S --path . -- --circuit=/tmp/c/drawing.json
 # F, the free camera, and Esc while a place is being built
 $S --headless --disable-crash-handler --path . -s res://tools/build/free_cam_check.gd -- --place=irohazaka
 $S --headless --disable-crash-handler --path . -s res://tools/build/place_cancel.gd -- haruna
@@ -215,6 +220,45 @@ written by `japan.py --init`: no geometry, only the grid and the named starts).
   camera, so sheets are built where it goes; the car waits, out of the simulation, and F
   returns to it.
 
+## A circuit of your own
+
+The title's **Circuit** entry opens a drawing board (`scripts/ui/screens/circuit_panel.gd`,
+`scripts/ui/widgets/drawing_board.gd`): 2.4 km of paper with a 200 m grid. Hold the mouse
+button and draw the road; each stroke carries on from the end of the one before, a click adds
+one point, a right click takes a stroke back. The line is closed from its last point to its
+first and its corners are rounded; a line that crosses itself, or a loop under 300 m, is not
+built. "Random circuit" draws one for you. Three choices go with the road: the ground (plain,
+hills, mountain; "New ground" changes its number, the seed), the surface and the width.
+
+"Build and drive" gives the drawing to the compiler and the drive is a free roam of what it
+makes (`Game.request_circuit`, `Main._build_circuit`, `CircuitBuilder`):
+
+- `japan.py --circuit <drawing.json> --out <folder>` compiles it as a place pack. Only the two
+  inputs differ (`lib/drawn.py`): the road is the drawing, handed over in the shape of the map
+  data's answer (one closed one-way `secondary` way with its width and surface), and the
+  elevation is made up from noise behind the interface of `geo.Dem` (`RELIEF`: 5 m of relief
+  for a plain, 34 m for hills, 95 m with 70 m crests for a mountain, around 420 m; the high
+  ground turns to autumn). Everything after that is `compile_region` as for a real place:
+  the profile limited to 13 %, the cut and fill, corners, signs, guardrails, retaining walls,
+  planting, painting, cells. So a drawing is a quick way to see what the rules make of a road
+  they have never met: a hairpin, a road straight up a ridge, a wide dirt road on a plain.
+- The pack goes to `user://circuits/<id>/` (with `drawing.json`, `build.log` and the
+  compiler's top-down `preview.png`) and is driven like any place pack: `MapWorld.pack_id`
+  is that folder. The id is a hash of the drawing and of the compiler's code
+  (`MapCompiler.stamp`, the newest change time of its files), so the same drawing is built
+  once and built again after a rule has changed. The four packs used last are kept.
+- Measured: 5 to 7 s for the compiler on a 4 to 10 km circuit (a 4 x 4 km or 5 x 5 km pack,
+  15 to 25 MB), 9 to 13 s from the button to driving. In the tour (`menu_circuit.gd`) the
+  Autopilot stayed on the carriageway on every circuit tried, hills and mountain.
+- `scripts/world/map_compiler.gd` (`MapCompiler`) is how the game starts the compiler, here
+  and for the sheets: uv, through memgate when it is installed and the game is not itself
+  running under it. An exported game carries `tools/mapgen` in its bundle
+  (`tools/release/package-macos.sh`), so the Circuit page works there too on a Mac with uv;
+  without uv the page says so.
+
+Not there yet: a lap timer (the drive is a free roam), more than one road (no junctions on the
+board), and a road that crosses itself (it would need a bridge).
+
 ## Map data in the game folder
 
 Building a sheet reads two things, and both are files under `assets/maps/japan/data` (a
@@ -303,9 +347,10 @@ the same car (a service runs one game instance per player).
   are no lights.
 - The Autopilot plans its speed for the authored stages: at its default top speed it leaves a
   13 % descent with hairpins. Rivals and the trained driver are not set up for a place.
-- An exported game must be told to include `*.near` and `*.far` (they are not resources), and
-  on-demand sheets need the compiler beside it: a shipped game would download baked sheets from
-  a server instead.
+- An exported game (the "macOS" preset in `export_presets.cfg`, `tools/release/package-macos.sh`)
+  includes `*.near`, `*.far` and `*.hrz` (they are not resources) and drives the sheets it
+  ships with. It bakes no sheet: the map data is not in it. A shipped game would download
+  baked sheets from a server instead.
 - `place_check.gd` checks what lies within 3 km of a Japan start: every sheet at once is more
   collision shapes than the physics server holds (262,144).
 

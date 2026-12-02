@@ -82,6 +82,7 @@ func _ready() -> void:
 	game.state_changed.connect(_on_state_changed)
 	game.start_requested.connect(_on_start_requested)
 	game.place_requested.connect(func(_place: String) -> void: title.leave())
+	game.circuit_requested.connect(func(_drawing: Dictionary) -> void: title.leave())
 	game.session_started.connect(_on_session_started)
 	game.countdown_tick.connect(_on_countdown_tick)
 	game.checkpoint_passed.connect(_on_checkpoint_passed)

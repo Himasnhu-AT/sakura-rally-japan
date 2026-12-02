@@ -31,7 +31,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 
 import mapgen as mg  # noqa: E402
-from lib import geo, geom, junction, osmlocal, osmroads, realroads, realterrain, roadside, spans  # noqa: E402
+from lib import drawn, geo, geom, junction, osmlocal, osmroads, realroads, realterrain, roadside, spans  # noqa: E402
 from lib.cells import CellBuilder, Cells  # noqa: E402
 from lib.corridor import SMASHABLE, WALLS, Corridor, enforce, format_survey, survey  # noqa: E402
 from lib.meshpack import MeshBuilder, MeshPack  # noqa: E402
@@ -371,12 +371,13 @@ def emit_far_roads(cells: Cells, roads: dict, built: dict, tunnels: dict, colour
 
 
 def emit_far(pack: MeshPack, frame, ter, bounds, lake: dict | None, weights_cfg: dict, seed: int,
-             offline: bool) -> tuple:
+             offline: bool, ground=None) -> tuple:
     """The real mountains around the terrain, from the 10 m grid at a low zoom, as the backdrop:
-    FAR_EXTENT m on every side, tucked under the terrain where they overlap."""
+    FAR_EXTENT m on every side, tucked under the terrain where they overlap. `ground`: the
+    elevation to use instead (a drawn circuit's made-up ground)."""
     x0, z0, x1, z1 = bounds
     fb = (x0 - FAR_EXTENT, z0 - FAR_EXTENT, x1 + FAR_EXTENT, z1 + FAR_EXTENT)
-    dem = geo.Dem(frame, CACHE, layers=(("dem_png", 12),), offline=offline).load(*fb)
+    dem = ground if ground is not None else geo.Dem(frame, CACHE, layers=(("dem_png", 12),), offline=offline).load(*fb)
     xs = np.arange(fb[0], fb[2] + FAR_CELL, FAR_CELL)
     zs = np.arange(fb[1], fb[3] + FAR_CELL, FAR_CELL)
     X, Z = np.meshgrid(xs, zs)
@@ -528,7 +529,7 @@ def build_tunnel(road, a: int, b: int, mb: MeshBuilder, boxes: list, tops: tuple
 # ---------------------------------------------------------------------- preview
 
 def preview(place: str, ter, rgba, roads: dict, info: dict, tunnels: dict, built: dict, mouths: list,
-            lake: dict | None, routes: dict) -> None:
+            lake: dict | None, routes: dict, out: str = "") -> None:
     try:
         from PIL import Image, ImageDraw
     except ImportError:
@@ -568,10 +569,10 @@ def preview(place: str, ter, rgba, roads: dict, info: dict, tunnels: dict, built
     for rid, r in routes.items():
         x, y = px(r["spawn"]["pos"])
         dr.rectangle((x - 2, y - 2, x + 2, y + 2), fill=(60, 220, 120))
-    out = os.path.join(REPO, "docs", "renders", f"map_{place}.png")
+    out = out or os.path.join(REPO, "docs", "renders", f"map_{place}.png")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     im.save(out)
-    log(f"preview {os.path.relpath(out, REPO)} ({im.size[0]}x{im.size[1]})")
+    log(f"preview {out} ({im.size[0]}x{im.size[1]})")
 
 
 # ---------------------------------------------------------------------- build
@@ -594,6 +595,7 @@ class Region:
     jp: str = ""
     start: str = ""
     sheet: tuple | None = None
+    drawing: dict | None = None  # a circuit drawn by hand (lib/drawn.py): its road and a made-up ground
 
 
 def place_region(place: str) -> Region:
@@ -609,6 +611,18 @@ def place_region(place: str) -> Region:
     return Region(id=place, proj=frame, roads_box=box, bounds=bounds, core=bounds, classes=P["classes"],
                   autumn=P["autumn"], seed=P.get("seed", 1), title=P["title"], jp=P.get("jp", ""),
                   start=P.get("start", ""))
+
+
+def circuit_region(drawing: dict) -> Region:
+    """A drawn circuit (lib.drawn.read) as a place: its line is the one road, with a margin of
+    made-up ground around it, on a whole number of cells."""
+    box = drawn.box(drawing)
+    c, margin = CELL_SIZE, 700.0
+    bounds = (math.floor((box[0] - margin) / c) * c, math.floor((box[1] - margin) / c) * c,
+              math.ceil((box[2] + margin) / c) * c, math.ceil((box[3] + margin) / c) * c)
+    return Region(id=drawing["id"], proj=geo.Frame(36.0, 138.0), roads_box=box, bounds=bounds, core=bounds,
+                  classes=("secondary",), autumn=drawn.autumn(drawing), seed=drawing["seed"], title=drawing["title"],
+                  start=drawing["title"], drawing=drawing)
 
 
 def sheet_region(si: int, sj: int) -> Region:
@@ -632,8 +646,6 @@ def compile_region(R: Region, out_dir: str, res_dir: str, offline: bool = False)
 
     seed = R.seed
     manifest = mg.load_manifest()
-    os.makedirs(CACHE, exist_ok=True)
-    open(os.path.join(CACHE, ".gdignore"), "a").close()  # the engine must not import the cached tiles
     box, bounds, core = R.roads_box, R.bounds, R.core
     log(f"{R.id}: written {core[2] - core[0]:.0f} x {core[3] - core[1]:.0f} m, terrain "
         f"{bounds[2] - bounds[0]:.0f} x {bounds[3] - bounds[1]:.0f} m at {CELL} m")
@@ -642,13 +654,23 @@ def compile_region(R: Region, out_dir: str, res_dir: str, offline: bool = False)
         return (x >= core[0] - pad) & (x <= core[2] + pad) & (z >= core[1] - pad) & (z <= core[3] + pad)
 
     # ------------------------------------------------------------------ inputs
-    step("Reading roads and buildings")
-    ll = geo.box_latlon(R.proj, *box)
-    osmlocal.ensure(CACHE, ll, log, step, offline)  # a region not in the folder yet is fetched now, once
-    osm = osmlocal.query(CACHE, ll)
-    lap("osm")
-    step("Reading the elevation")
-    dem = geo.Dem(R.proj, CACHE, offline=offline).load(*bounds)
+    if R.drawing is not None:
+        # a drawn circuit: the road is the drawing and the ground is made up; nothing is read
+        step("Reading the drawing")
+        osm = drawn.answer(R.drawing, R.proj)
+        lap("osm")
+        dem = drawn.Ground(R.drawing["relief"], seed)
+        log(f"drawing: {R.drawing['length']:.0f} m, {R.drawing['width']:.1f} m of {R.drawing['surface']}")
+    else:
+        os.makedirs(CACHE, exist_ok=True)
+        open(os.path.join(CACHE, ".gdignore"), "a").close()  # the engine must not import the cached tiles
+        step("Reading roads and buildings")
+        ll = geo.box_latlon(R.proj, *box)
+        osmlocal.ensure(CACHE, ll, log, step, offline)  # a region not in the folder yet is fetched now, once
+        osm = osmlocal.query(CACHE, ll)
+        lap("osm")
+        step("Reading the elevation")
+        dem = geo.Dem(R.proj, CACHE, offline=offline).load(*bounds)
     log(f"elevation: {dem.report()}")
     lap("elevation")
     step("Building the roads")
@@ -885,7 +907,8 @@ def compile_region(R: Region, out_dir: str, res_dir: str, offline: bool = False)
         return ("autumn", "autumn_golden") if wa >= 0.5 else ("summer", "summer_afternoon")
 
     if R.sheet is None:
-        far_bounds, far_tris, far_top = emit_far(pack, R.proj, ter, bounds, lake, world["seasons"], seed, offline)
+        far_bounds, far_tris, far_top = emit_far(pack, R.proj, ter, bounds, lake, world["seasons"], seed, offline,
+                                                 dem if R.drawing is not None else None)
         water_info = emit_lake(pack, ter, lake, bounds, far_bounds) if lake is not None else {"rivers": []}
         for w in waters[1:]:
             emit_water_cells(cells, ter, w)
@@ -958,7 +981,8 @@ def compile_region(R: Region, out_dir: str, res_dir: str, offline: bool = False)
             "id": R.id, "version": 2,
             "bin": f"{res_dir}/map.bin",
             "bounds": [float(v) for v in bounds], "cell": ter.cell,
-            "place": {"title": R.title, "jp": R.jp, "origin": [R.proj.lat0, R.proj.lon0], "attribution": ATTRIBUTION},
+            "place": {"title": R.title, "jp": R.jp, "origin": [R.proj.lat0, R.proj.lon0],
+                      "attribution": ATTRIBUTION if R.drawing is None else [], "drawn": R.drawing is not None},
             "default_route": next(iter(routes)),
             "roads": road_info,
             "junctions": junction_info,
@@ -1005,7 +1029,8 @@ def compile_region(R: Region, out_dir: str, res_dir: str, offline: bool = False)
         f"{os.path.getsize(os.path.join(out_dir, name)) / 1e6:.2f} MB, {total_i} instances "
         f"({len(placer.out)} props), {len(routes)} routes")
     if R.sheet is None:
-        preview(R.id, ter, rgba, roads, info, tunnels, built, mouths, lake, routes)
+        preview(R.id, ter, rgba, roads, info, tunnels, built, mouths, lake, routes,
+                os.path.join(out_dir, "preview.png") if R.drawing is not None else "")
         lap("preview")
     log(f"timings (s): {timings}, total {time.time() - t0:.1f}")
     return {"roads_km": total / 1000.0, "routes": len(routes), "instances": total_i, "tris": tris,
@@ -1308,6 +1333,9 @@ def main() -> None:
     ap.add_argument("--at", nargs=2, type=float, metavar=("LAT", "LON"), help="with --sheet-at: the sheet of a point")
     ap.add_argument("--sheet-at", action="store_true", help="bake the sheet that holds --at, and its horizon tile")
     ap.add_argument("--init", action="store_true", help="write assets/maps/japan/map.json")
+    ap.add_argument("--circuit", metavar="FILE", help="compile a circuit drawn by hand (a drawing: lib/drawn.py) as a "
+                    "pack in --out (default: the drawing's folder)")
+    ap.add_argument("--res", help="with --circuit: the pack's folder as the game names it (default: --out)")
     ap.add_argument("--out", help="where sheets and horizon tiles go (default: assets/maps/japan, where the game looks)")
     ap.add_argument("--data", nargs="*", metavar="REGION", help="fetch and index the OpenStreetMap data of regions ("
                     + " ".join(osmlocal.REGIONS) + "; none named: all of Japan)")
@@ -1335,6 +1363,12 @@ def main() -> None:
 
 def _run(a, root: str) -> bool:
     did = False
+    if a.circuit:
+        with open(a.circuit, encoding="utf-8") as f:
+            drawing = drawn.read(json.load(f))
+        out = a.out or os.path.dirname(os.path.abspath(a.circuit))
+        compile_region(circuit_region(drawing), out, a.res or out)
+        return True
     if a.fetch is not None:
         os.makedirs(CACHE, exist_ok=True)
         open(os.path.join(CACHE, ".gdignore"), "a").close()

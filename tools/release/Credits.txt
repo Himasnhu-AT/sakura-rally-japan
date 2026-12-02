@@ -1,0 +1,13 @@
+Sakura Rally 桜ラリー
+
+Code and assets: MIT License.
+
+Fonts: Dela Gothic One, Yuji Syuku and Zen Maru Gothic, SIL Open Font License 1.1.
+
+The places in Japan are built from real data:
+  Elevation: Geospatial Information Authority of Japan (GSI) elevation tiles
+             https://maps.gsi.go.jp/development/ichiran.html
+  Roads, water and buildings: (c) OpenStreetMap contributors, Open Database License
+             https://www.openstreetmap.org/copyright
+
+Built with Summer Engine (Godot Engine 4.7, MIT License, https://godotengine.org/license).

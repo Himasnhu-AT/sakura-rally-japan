@@ -1,0 +1,251 @@
+{
+ "dest": "/tmp/gtm_capture/runC",
+ "actions": [
+  {
+   "state": "FREE_ROAM"
+  },
+  {
+   "wait": 0.5
+  },
+  {
+   "ui": false
+  },
+  {
+   "route": "r001"
+  },
+  {
+   "car": {
+    "s": 8140,
+    "kmh": 70
+   }
+  },
+  {
+   "cam": {
+    "type": "chase",
+    "mode": "chase"
+   }
+  },
+  {
+   "until_s": 8215
+  },
+  {
+   "cue": "start",
+   "clip": "r03b_tunnel_mouth_drive"
+  },
+  {
+   "until_s": 8440
+  },
+  {
+   "cue": "end",
+   "clip": "r03b_tunnel_mouth_drive"
+  },
+  {
+   "route": "r017"
+  },
+  {
+   "car": {
+    "s": 1,
+    "kmh": 55
+   }
+  },
+  {
+   "cam": {
+    "type": "track",
+    "a": {
+     "r": "r017",
+     "s": 70,
+     "up": 30,
+     "dx": -110,
+     "dz": -70
+    },
+    "fov": 45
+   }
+  },
+  {
+   "load": "cam"
+  },
+  {
+   "car": {
+    "s": 1,
+    "kmh": 55
+   }
+  },
+  {
+   "frames": 20
+  },
+  {
+   "cue": "start",
+   "clip": "r03c_bridge"
+  },
+  {
+   "wait": 13
+  },
+  {
+   "cue": "end",
+   "clip": "r03c_bridge"
+  },
+  {
+   "car": {
+    "off": true,
+    "hide": true
+   }
+  },
+  {
+   "cam": {
+    "type": "move",
+    "a": [
+     1100,
+     1010,
+     -250
+    ],
+    "la": [
+     2400,
+     830,
+     -20
+    ],
+    "b": [
+     1400,
+     960,
+     -200
+    ],
+    "lb": [
+     2400,
+     830,
+     -20
+    ],
+    "fov": 50,
+    "t": 10
+   }
+  },
+  {
+   "load": "cam"
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "cam": {
+    "type": "move",
+    "a": [
+     1100,
+     1010,
+     -250
+    ],
+    "la": [
+     2400,
+     830,
+     -20
+    ],
+    "b": [
+     1400,
+     960,
+     -200
+    ],
+    "lb": [
+     2400,
+     830,
+     -20
+    ],
+    "fov": 50,
+    "t": 10
+   }
+  },
+  {
+   "frames": 3
+  },
+  {
+   "cue": "start",
+   "clip": "r15_valley_no_river"
+  },
+  {
+   "wait": 10
+  },
+  {
+   "cue": "end",
+   "clip": "r15_valley_no_river"
+  },
+  {
+   "fog": {
+    "end": 9000,
+    "aerial": 0.1
+   }
+  },
+  {
+   "cam": {
+    "type": "move",
+    "a": [
+     -3000,
+     2000,
+     -150
+    ],
+    "la": [
+     -500,
+     1100,
+     -150
+    ],
+    "b": [
+     2000,
+     1600,
+     -150
+    ],
+    "lb": [
+     4500,
+     700,
+     -150
+    ],
+    "fov": 50,
+    "t": 20
+   }
+  },
+  {
+   "load": "cam"
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "cam": {
+    "type": "move",
+    "a": [
+     -3000,
+     2000,
+     -150
+    ],
+    "la": [
+     -500,
+     1100,
+     -150
+    ],
+    "b": [
+     2000,
+     1600,
+     -150
+    ],
+    "lb": [
+     4500,
+     700,
+     -150
+    ],
+    "fov": 50,
+    "t": 20
+   }
+  },
+  {
+   "frames": 3
+  },
+  {
+   "cue": "start",
+   "clip": "r12_cells_streaming"
+  },
+  {
+   "wait": 20
+  },
+  {
+   "cue": "end",
+   "clip": "r12_cells_streaming"
+  }
+ ],
+ "music": 0,
+ "list_routes": false,
+ "game_args": "--pack=irohazaka --shift=0"
+}

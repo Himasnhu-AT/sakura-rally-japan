@@ -1,0 +1,126 @@
+{
+ "dest": "/tmp/gtm_capture/runB1",
+ "actions": [
+  {
+   "state": "FREE_ROAM"
+  },
+  {
+   "wait": 0.5
+  },
+  {
+   "ui": false
+  },
+  {
+   "route": "r002"
+  },
+  {
+   "car": {
+    "s": 5690,
+    "kmh": 65
+   }
+  },
+  {
+   "cam": {
+    "type": "chase",
+    "mode": "chase"
+   }
+  },
+  {
+   "until_s": 5770
+  },
+  {
+   "cue": "start",
+   "clip": "r02_car_chase"
+  },
+  {
+   "until_s": 6000
+  },
+  {
+   "cue": "end",
+   "clip": "r02_car_chase"
+  },
+  {
+   "cam": {
+    "type": "follow",
+    "off": [
+     70,
+     50,
+     45
+    ],
+    "fov": 45
+   }
+  },
+  {
+   "frames": 6
+  },
+  {
+   "cue": "start",
+   "clip": "r13_autopilot_follow"
+  },
+  {
+   "until_s": 6250
+  },
+  {
+   "cue": "end",
+   "clip": "r13_autopilot_follow"
+  },
+  {
+   "cam": {
+    "type": "follow",
+    "off": [
+     28,
+     16,
+     22
+    ],
+    "off_b": [
+     24,
+     13,
+     -18
+    ],
+    "t": 16,
+    "fov": 50
+   }
+  },
+  {
+   "frames": 6
+  },
+  {
+   "cue": "start",
+   "clip": "r17_last_hairpin"
+  },
+  {
+   "until_s": 6425
+  },
+  {
+   "cue": "end",
+   "clip": "r17_last_hairpin"
+  },
+  {
+   "cam": {
+    "type": "cine",
+    "shot": "tracking",
+    "side": 1
+   }
+  },
+  {
+   "frames": 6
+  },
+  {
+   "cue": "start",
+   "clip": "b03_car_tracking"
+  },
+  {
+   "until_s": 6610
+  },
+  {
+   "cue": "end",
+   "clip": "b03_car_tracking"
+  },
+  {
+   "info": 1
+  }
+ ],
+ "music": 0,
+ "list_routes": false,
+ "game_args": "--pack=irohazaka --shift=0"
+}

@@ -91,12 +91,14 @@ the kanji vermilion; the swash is the focus indicator, so the global ring skips 
 | 旅 Campaign | Label from `Game.campaign_status()`, counted in stages (the road between them is part of the drive): "New journey" (overline "2 STAGES"), "Continue · <next leg title>" (overline "STAGE n OF m", or "STAGE n OF m COMPLETE" when the road on is next), "Replay journey" once finished. A `widgets/journey_strip.gd` under it draws the stages as stamps joined by the road (driven / next / ahead, season tints). Press = `Game.request_campaign(fresh)`: continues an unfinished journey, otherwise starts one. |
 | Start a new journey | Only while a journey is in progress. Asks first (`widgets/confirm_dialog.gd`, focus on "Keep going", Esc = keep), then `request_campaign(true)`. |
 | 時 Time Attack | Opens the Time Attack page. |
+| 道 Japan | Opens the Japan page (`screens/japan_panel.gd`): the places of the open world; one starts a free roam there (docs/JAPAN.md). |
+| 図 Circuit | Opens the Circuit page (`screens/circuit_panel.gd`): a drawing board (`widgets/drawing_board.gd`, mouse) beside a paper card with the ground, surface and width, "Random circuit", "Undo", "Clear" and "Build and drive" (`Game.request_circuit(drawing)`; docs/JAPAN.md, "A circuit of your own"). The drawing is kept in `user://circuits/board.json`. The key hints fade out while this page shows (it reaches down to them). |
 | 車 Garage | Opens the garage (overline shows the current car and livery). |
 | Settings / Quit | Settings panel / `Game.request_quit()`. |
 
 Pages slide in over the hub inside the parallax layer; Esc / B / "Back" returns to the hub
 and to the item that opened the page. The page showing is mirrored to
-`Game.set_menu_view("title" | "time_attack" | "garage")`.
+`Game.set_menu_view("title" | "time_attack" | "japan" | "circuit" | "garage")`.
 
 Entrances call `UIMotion.layout_now(node)` (sorts the containers under it on the spot) before
 reading positions for their tweens. Don't wait for a drawn frame instead: on a first launch
